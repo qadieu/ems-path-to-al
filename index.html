@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Em's Path to AL</title>
+  <style>
+    :root {
+      --bg: #eaf6ff;
+      --card: #ffffff;
+      --accent: #9cc9ff;
+      --accent-dark: #6fa8ff;
+      --text: #2b3a55;
+      --pixel: 'Courier New', monospace;
+    }
+
+    body.dark {
+      --bg: #0f1b2d;
+      --card: #16243d;
+      --accent: #7aa2ff;
+      --accent-dark: #9db7ff;
+      --text: #e6ecff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(180deg, var(--bg), #00000010);
+      color: var(--text);
+      transition: all 0.3s ease;
+    }
+
+    header {
+      padding: 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-family: var(--pixel);
+      font-size: 2.5rem;
+      margin: 0;
+    }
+
+    header p { opacity: 0.8; }
+
+    .toggle {
+      margin-top: 1rem;
+      cursor: pointer;
+      font-family: var(--pixel);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      position: relative;
+    }
+
+    h2 {
+      font-family: var(--pixel);
+      margin-top: 0;
+      font-size: 1.4rem;
+    }
+
+    button {
+      background: var(--accent);
+      border: none;
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--pixel);
+    }
+
+    button:hover { background: var(--accent-dark); }
+
+    input, select {
+      padding: 0.4rem;
+      border-radius: 6px;
+      border: 1px solid #cfdfff;
+    }
+
+    .pixel-box {
+      background: repeating-linear-gradient(45deg,#cfe6ff,#cfe6ff 10px,#e6f2ff 10px,#e6f2ff 20px);
+      border-radius: 10px;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+      font-family: var(--pixel);
+      font-size: 0.85rem;
+    }
+
+    body.dark .pixel-box {
+      background: repeating-linear-gradient(45deg,#1d2f52,#1d2f52 10px,#223a66 10px,#223a66 20px);
+    }
+
+    .bar {
+      height: 14px;
+      border-radius: 8px;
+      background: #00000020;
+      overflow: hidden;
+      margin-bottom: 0.6rem;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    ul { list-style: none; padding: 0; }
+    li { margin-bottom: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 Em's Path to AL</h1>
+    <p>pixel quests • xp grind • night study arc 🌙</p>
+    <div class="toggle" onclick="toggleDark()">🌙 Toggle Night Mode</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>❤️ Quest Progress</h2>
+      <div class="pixel-box">XP bars per subject</div>
+      <div>Maths ⭐</div><div class="bar"><div id="MathsBar" class="bar-fill"></div></div>
+      <div>Physics ⭐</div><div class="bar"><div id="PhysicsBar" class="bar-fill"></div></div>
+      <div>Chemistry ⭐</div><div class="bar"><div id="ChemistryBar" class="bar-fill"></div></div>
+    </section>
+
+    <section class="card">
+      <h2>📘 Chapter Quest Log</h2>
+      <select id="subject"><option>Maths</option><option>Physics</option><option>Chemistry</option></select>
+      <input id="chapterInput" placeholder="Chapter name" />
+      <button onclick="addChapter()">+ Add</button>
+      <div id="chapters"></div>
+    </section>
+
+    <section class="card">
+      <h2>📊 Marks & Stats</h2>
+      <input id="testName" placeholder="Test name" />
+      <select id="markSubject"><option>Maths</option><option>Physics</option><option>Chemistry</option></select>
+      <input id="marks" type="number" placeholder="Marks %" />
+      <button onclick="addMark()">Save</button>
+      <ul id="marksList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>📂 Study Inventory</h2>
+      <div class="pixel-box">Store Google Drive links instead of files</div>
+      <input id="fileName" placeholder="Resource name" />
+      <input id="fileLink" placeholder="Google Drive link" />
+      <button onclick="saveFile()">Save</button>
+      <ul id="fileList"></ul>
+    </section>
+  </main>
+
+  <script>
+    const data = JSON.parse(localStorage.getItem('emsPath')) || { chapters:{}, marks:[], files:[], dark:false };
+
+    if(data.dark) document.body.classList.add('dark');
+
+    function save(){ localStorage.setItem('emsPath', JSON.stringify(data)); render(); }
+
+    function toggleDark(){ data.dark = !data.dark; document.body.classList.toggle('dark'); save(); }
+
+    function addChapter(){
+      const s = subject.value, n = chapterInput.value.trim();
+      if(!n) return;
+      data.chapters[s] = data.chapters[s] || [];
+      data.chapters[s].push({name:n, done:false});
+      chapterInput.value=''; save();
+    }
+
+    function toggleChapter(s,i){ data.chapters[s][i].done=!data.chapters[s][i].done; save(); }
+
+    function addMark(){
+      if(!testName.value||!marks.value) return;
+      data.marks.push({test:testName.value,subject:markSubject.value,marks:marks.value});
+      testName.value=marks.value=''; save();
+    }
+
+    function saveFile(){
+      if(!fileName.value||!fileLink.value) return;
+      data.files.push({name:fileName.value,link:fileLink.value});
+      fileName.value=fileLink.value=''; save();
+    }
+
+    function render(){
+      chapters.innerHTML='';
+      ['Maths','Physics','Chemistry'].forEach(s=>{
+        const list=data.chapters[s]||[];
+        let done=list.filter(c=>c.done).length;
+        let pct=list.length?Math.round(done/list.length*100):0;
+        document.getElementById(s+'Bar').style.width=pct+'%';
+        const h=document.createElement('h3');h.textContent=s;chapters.appendChild(h);
+        list.forEach((c,i)=>{
+          const li=document.createElement('li');
+          const cb=document.createElement('input');cb.type='checkbox';cb.checked=c.done;cb.onchange=()=>toggleChapter(s,i);
+          li.append(cb,' ',c.name);chapters.appendChild(li);
+        });
+      });
+
+      marksList.innerHTML=''; data.marks.forEach(m=>{ const li=document.createElement('li'); li.textContent=`${m.subject} – ${m.test}: ${m.marks}%`; marksList.appendChild(li); });
+      fileList.innerHTML=''; data.files.forEach(f=>{ const li=document.createElement('li'); const a=document.createElement('a'); a.href=f.link; a.textContent=f.name; a.target='_blank'; li.appendChild(a); fileList.appendChild(li); });
+    }
+
+    render();
+  </script>
+</body>
+</html>
